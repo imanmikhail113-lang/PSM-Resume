@@ -205,6 +205,9 @@ export default function ResumeBuilder({ userId }) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.status !== 'success') {
+        if (res.status === 404) {
+          throw new Error('Resume builder endpoint not found (HTTP 404). Please restart your backend server (python app.py) or redeploy the backend so the new routes are loaded.');
+        }
         throw new Error(data?.message || `Failed to generate resume (HTTP ${res.status}).`);
       }
       setGeneratedRecord(data.data);
