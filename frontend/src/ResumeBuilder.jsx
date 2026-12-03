@@ -314,6 +314,7 @@ export default function ResumeBuilder({ userId }) {
 
   const resume = generatedRecord?.resume_data;
   const activePhoto = generatedRecord?.photo_data_url || photoDataUrl;
+  const previewPages = Array.isArray(generatedRecord?.preview_pages) ? generatedRecord.preview_pages : [];
 
   return (
     <div className="rb-page fade-in-up">
@@ -438,8 +439,24 @@ export default function ResumeBuilder({ userId }) {
           {actionError && <div className="error-banner">{actionError}</div>}
 
           <div className={`rb-workspace-grid ${showChatbox ? 'with-chat' : ''}`}>
-            {/* Crisp A4 Reference-Format Resume Preview */}
+            {/* Crisp A4 Reference-Format Resume Preview (exact PDF page breaks) */}
             <div className="rb-preview-scroll">
+              {previewPages.length > 0 ? (
+                <div className="rb-pages-stack" aria-label="Generated Resume Pages">
+                  {previewPages.map((pageSrc, pIdx) => (
+                    <div key={pIdx} className="rb-page-card">
+                      <div className="rb-page-label">
+                        Page {pIdx + 1} of {previewPages.length}
+                      </div>
+                      <img
+                        src={pageSrc}
+                        alt={`Resume Page ${pIdx + 1}`}
+                        className="rb-page-img"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <article className="rb-paper-sheet" aria-label="Generated Resume Preview">
                 {/* Header matching Reference PDF */}
                 <header className="rb-sheet-header">
@@ -630,6 +647,7 @@ export default function ResumeBuilder({ userId }) {
                   </section>
                 )}
               </article>
+              )}
             </div>
 
             {/* AI Fix Chatbox Panel */}
