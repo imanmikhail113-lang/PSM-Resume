@@ -158,4 +158,31 @@ class DiscoveryScan(db.Model):
         }
 
 
+class GeneratedResume(db.Model):
+    __tablename__ = 'generated_resumes'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    resume_data = db.Column(db.JSON, nullable=False)
+    photo_data_url = db.Column(db.Text, nullable=True)
+    chat_history = db.Column(db.JSON, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'resume_data': self.resume_data,
+            'photo_data_url': self.photo_data_url,
+            'chat_history': self.chat_history or [],
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+
 
