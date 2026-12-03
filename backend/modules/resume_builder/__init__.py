@@ -3,6 +3,7 @@ from .builder import (
     generate_resume_with_ai,
     revise_resume_with_ai,
     render_resume_pdf_bytes,
+    render_resume_preview_pages,
 )
 
 __all__ = [
@@ -10,4 +11,5 @@ __all__ = [
     "generate_resume_with_ai",
     "revise_resume_with_ai",
     "render_resume_pdf_bytes",
+    "render_resume_preview_pages",
 ]
