@@ -15,6 +15,7 @@ import {
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import './index.css';
 import { apiFetch, API_BASE_URL } from './api';
+import ResumeBuilder from './ResumeBuilder';
 
 ChartJS.register(
   CategoryScale,
@@ -800,6 +801,13 @@ function Dashboard({ onLogout, userId, theme = 'dark' }) {
             onClick={(e) => { e.preventDefault(); setActiveTab('IMAGE'); }}
           >
             IMAGE
+          </a>
+          <a 
+            href="#" 
+            className={`nav-link ${activeTab === 'CREATE RESUME' ? 'active' : ''}`}
+            onClick={(e) => { e.preventDefault(); setActiveTab('CREATE RESUME'); }}
+          >
+            CREATE RESUME
           </a>
         </nav>
         <div className="sidebar-footer">
@@ -2552,6 +2560,10 @@ function Dashboard({ onLogout, userId, theme = 'dark' }) {
               </div>
             )}
           </div>
+        )}
+
+        {activeTab === 'CREATE RESUME' && (
+          <ResumeBuilder key={userId} userId={userId} />
         )}
       </main>
 
