@@ -8,6 +8,7 @@ from modules.database.models import db, ResumeAnalysis, User, TargetedScan, User
 from modules.nlp.ai_parser import analyze_targeted_compatibility, analyze_profile_image
 from werkzeug.utils import secure_filename
 from auth import configure_auth
+from modules.resume_builder.routes import resume_builder_bp
 from rate_limiter import rate_limit
 import re
 
@@ -33,6 +34,7 @@ load_dotenv()
 app = Flask(__name__, static_folder=None)
 CORS(app, origins=os.environ.get('FRONTEND_ORIGIN', 'http://localhost:5173,http://127.0.0.1:5173').split(','), supports_credentials=True)
 configure_auth(app)
+app.register_blueprint(resume_builder_bp)
 
 # Configure Uploads
 UPLOAD_FOLDER = os.path.join(app.root_path, 'static', 'uploads', 'images')
