@@ -1837,3 +1837,35 @@ html{scroll-behavior:smooth}body{overflow:auto;background:var(--studio-bg);color
     padding: 32px 22px;
   }
 }
+
+/* Exact PDF A4 Page-by-Page Preview Stack */
+.rb-pages-stack {
+  width: 100%;
+  max-width: 794px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rb-page-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-page-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #bda1a6;
+}
+
+.rb-page-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
