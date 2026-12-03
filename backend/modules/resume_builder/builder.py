@@ -689,3 +689,21 @@ def render_resume_pdf_bytes(resume_data: dict, photo_data_url: Optional[str] = N
         writer.end_page()
     writer.close()
     return buf.getvalue()
+
+
+def render_resume_preview_pages(resume_data: dict, photo_data_url: Optional[str] = None, dpi: int = 150) -> List[str]:
+    """
+    Renders each A4 page of the generated PDF as a base64 PNG data URL so the
+    on-screen preview matches the downloaded PDF page breaks pixel-for-pixel.
+    """
+    pdf_bytes = render_resume_pdf_bytes(resume_data, photo_data_url)
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    pages = []
+    try:
+        for page in doc:
+            pix = page.get_pixmap(dpi=dpi)
+            b64 = base64.b64encode(pix.tobytes("png")).decode("utf-8")
+            pages.append(f"data:image/png;base64,{b64}")
+    finally:
+        doc.close()
+    return pages
