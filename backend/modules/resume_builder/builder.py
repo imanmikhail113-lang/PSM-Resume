@@ -7,10 +7,15 @@ import re
 from typing import List, Optional, Tuple
 
 import fitz
-from PIL import Image, ImageOps
 # pyrefly: ignore [missing-import]
 from google import genai
 from pydantic import BaseModel, Field
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    Image = None
+    ImageOps = None
 
 from modules.nlp.ai_parser import generate_with_gemini_cascade
 
@@ -352,12 +357,18 @@ def _prepare_portrait_bytes(photo_data_url: str) -> Optional[bytes]:
     raw_b64 = photo_data_url.split(",", 1)[1] if "," in photo_data_url else photo_data_url
     try:
         raw_bytes = base64.b64decode(raw_b64)
-        with Image.open(io.BytesIO(raw_bytes)) as img:
-            rgb = img.convert("RGB")
-            fitted = ImageOps.fit(rgb, (270, 324), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
-            out = io.BytesIO()
-            fitted.save(out, format="JPEG", quality=92)
-            return out.getvalue()
+        if Image is not None and ImageOps is not None:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                rgb = img.convert("RGB")
+                fitted = ImageOps.fit(rgb, (270, 324), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
+                out = io.BytesIO()
+                fitted.save(out, format="JPEG", quality=92)
+                return out.getvalue()
+        # Fallback without Pillow: normalize to JPEG via PyMuPDF Pixmap
+        pix = fitz.Pixmap(raw_bytes)
+        if pix.alpha:
+            pix = fitz.Pixmap(fitz.csRGB, pix)
+        return pix.tobytes("jpeg")
     except Exception as exc:
         print(f"[Resume Builder] Image decode warning: {exc}")
         return None
