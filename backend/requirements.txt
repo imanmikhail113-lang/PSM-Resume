@@ -2,6 +2,7 @@ Flask
 flask-cors
 Flask-SQLAlchemy
 PyMuPDF
+Pillow
 google-genai
 pydantic
 python-dotenv
