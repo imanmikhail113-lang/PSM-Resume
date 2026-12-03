@@ -10,6 +10,7 @@ from .builder import (
     generate_resume_with_ai,
     revise_resume_with_ai,
     render_resume_pdf_bytes,
+    render_resume_preview_pages,
 )
 
 resume_builder_bp = Blueprint("resume_builder", __name__)
@@ -68,9 +69,12 @@ def generate_resume():
         db.session.add(record)
         db.session.commit()
 
+        data_out = record.to_dict()
+        data_out["preview_pages"] = render_resume_preview_pages(resume_data, photo_data_url)
+
         return jsonify({
             "status": "success",
-            "data": record.to_dict(),
+            "data": data_out,
         })
     except Exception as exc:
         db.session.rollback()
@@ -125,6 +129,9 @@ def revise_resume():
                     {"role": "assistant", "content": reply},
                 ],
             }
+
+        photo_for_preview = data_out.get("photo_data_url") or payload.get("photo_data_url") or (record.photo_data_url if record else "")
+        data_out["preview_pages"] = render_resume_preview_pages(updated_resume, photo_for_preview)
 
         return jsonify({
             "status": "success",
